@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lam Rim Simulation · Fun Dharma · Minghao</title>
+<meta name="description" content="Walk the stages of the path to awakening as a building, in first person: the Mandala of the Steps.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23c79a4a' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<!-- start fetching the 3D code in parallel, rather than one file after another -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<link rel="modulepreload" href="assets/js/lamrim3d.js">
+<link rel="modulepreload" href="assets/js/lamrim-textures.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Water.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Reflector.js">
+</head>
+<body data-page="fun" class="lamrim-page">
+
+<header class="site-header">
+  <a class="brand" href="index.html">minghao<span>·</span>meditation</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="meditation.html" data-page="meditation">Guided meditation</a>
+    <a href="writing.html" data-page="writing">Writing</a>
+    <a href="fun-dharma.html" data-page="fun">Fun Dharma</a>
+    <a href="about.html" data-page="about">About</a>
+  </nav>
+  <div class="header-tools">
+    <button class="theme-toggle" data-theme-toggle aria-label="Switch light or dark"><span></span></button>
+  </div>
+</header>
+
+<section class="lr-stage" id="stage" aria-label="The Mandala of the Steps, a walkable 3D space">
+  <canvas id="scene" tabindex="0" aria-label="First-person view. Use W A S D or the arrow keys to walk and drag to look; the words of each step appear as you approach."></canvas>
+
+  <div class="lr-chapter" id="lr-where" aria-live="polite"></div>
+  <div class="lr-words" id="lr-words"></div>
+
+  <div class="lr-toast mono" id="lr-toast" role="status"></div>
+
+  <div class="lr-hud lr-bottom">
+    <button class="lr-pill mono" id="lr-reset" title="Begin again" aria-label="Begin again">↺</button>
+    <button class="lr-pill mono" id="lr-guide">Guide me →</button>
+  </div>
+
+  <div class="lr-joy" id="lr-joy" aria-hidden="true"><div class="lr-knob" id="lr-knob"></div></div>
+
+  <div class="lr-start" id="lr-start">
+    <div class="lr-start-inner">
+      <p class="eyebrow mono"><a href="fun-dharma.html">Fun Dharma</a> · Episode 01</p>
+      <h1>Lam Rim</h1>
+      <p class="lr-lede" id="lr-intro"></p>
+      <ul class="lr-keys mono">
+        <li class="lr-desk">W A S D / arrows · walk</li>
+        <li class="lr-desk">drag · look around</li>
+        <li>walk up to anything that glows to read it</li>
+        <li class="lr-touch">circle · walk</li>
+        <li class="lr-touch">drag · look</li>
+        <li>“Guide me” · walk to the next step</li>
+      </ul>
+      <button class="btn lr-begin" id="lr-begin" disabled>Preparing the walk…</button>
+      <p class="lr-credit" id="lr-credit"></p>
+    </div>
+  </div>
+
+  <div class="lr-nogl" id="lr-nogl" hidden>
+    <p class="mono">This browser can't show the 3D walk.</p>
+    <p>The full path is written out below.</p>
+  </div>
+</section>
+
+<main class="page lr-after">
+  <header class="page-head">
+    <h2 class="lr-h2">The Mandala of the Steps</h2>
+    <p class="lede" id="lr-intro-2"></p>
+  </header>
+  <ol class="lr-list" id="lr-list"></ol>
+  <p class="lr-credit-foot" id="lr-credit-2"></p>
+</main>
+
+
+<script src="assets/js/site.js"></script>
+<script src="assets/js/lamrim-data.js"></script>
+<script>
+// Text that works with or without WebGL: intro, credit and the full path as a list.
+(function () {
+  var D = window.LAMRIM;
+  ['lr-intro', 'lr-intro-2'].forEach(function (id) { document.getElementById(id).textContent = D.intro; });
+  ['lr-credit', 'lr-credit-2'].forEach(function (id) { document.getElementById(id).textContent = D.credit; });
+  var list = document.getElementById('lr-list');
+  D.stations.forEach(function (s) {
+    var li = document.createElement('li');
+    var meta = document.createElement('span'); meta.className = 'mono lr-meta'; meta.textContent = s.scope + ' · ' + s.verse;
+    var h = document.createElement('h3'); h.textContent = s.title;
+    li.appendChild(meta); li.appendChild(h);
+    s.body.forEach(function (p) { var el = document.createElement('p'); el.textContent = p; li.appendChild(el); });
+    if (s.reflection) { var q = document.createElement('p'); q.className = 'lr-q'; q.textContent = s.reflection; li.appendChild(q); }
+    list.appendChild(li);
+  });
+})();
+</script>
+<script type="module" src="assets/js/lamrim3d.js"></script>
+</body>
+</html>

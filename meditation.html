@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guided Meditation · Minghao</title>
+<meta name="description" content="Guided meditation recordings and a meditation timer.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23c79a4a' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="meditation">
+
+<header class="site-header">
+  <a class="brand" href="index.html">minghao<span>·</span>meditation</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="meditation.html" data-page="meditation">Guided meditation</a>
+    <a href="writing.html" data-page="writing">Writing</a>
+    <a href="fun-dharma.html" data-page="fun">Fun Dharma</a>
+    <a href="about.html" data-page="about">About</a>
+  </nav>
+  <div class="header-tools">
+    <button class="theme-toggle" data-theme-toggle aria-label="Switch light or dark"><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+  <header class="page-head">
+    <h1>Guided meditation</h1>
+    <p class="lede"><span class="ph">[A short line introducing your guided meditations]</span></p>
+  </header>
+
+  <section class="section" aria-labelledby="rec-h">
+    <div class="section-head">
+      <h2 id="rec-h">Recordings</h2>
+      <span class="mono muted" id="track-count"></span>
+    </div>
+    <div class="chips theme-chips" id="theme-chips" role="group" aria-label="Filter by theme"></div>
+    <ol class="tracks" id="tracks"></ol>
+  </section>
+
+  <section class="section" id="timer" aria-labelledby="timer-h">
+    <div class="section-head">
+      <h2 id="timer-h">Meditation timer</h2>
+      <button class="mono link-btn" id="test-bell">▸ hear the bell</button>
+    </div>
+    <div class="timer">
+      <div>
+        <span class="mono muted">Sit in silence for</span>
+        <div class="timer-big" id="timer-preview">10:00</div>
+      </div>
+      <div class="timer-controls">
+        <div class="field">
+          <span class="mono muted">Duration · minutes</span>
+          <div class="chips" id="dur-chips">
+            <button class="chip" data-min="5">5</button>
+            <button class="chip" data-min="10" aria-pressed="true">10</button>
+            <button class="chip" data-min="15">15</button>
+            <button class="chip" data-min="20">20</button>
+            <button class="chip" data-min="30">30</button>
+            <button class="chip" data-min="45">45</button>
+            <input class="chip-input" id="dur-custom" type="number" min="1" max="180" placeholder="other" aria-label="Custom minutes">
+          </div>
+        </div>
+        <div class="field">
+          <span class="mono muted">Interval bell</span>
+          <div class="chips" id="int-chips">
+            <button class="chip" data-int="0" aria-pressed="true">off</button>
+            <button class="chip" data-int="5">every 5</button>
+            <button class="chip" data-int="10">every 10</button>
+          </div>
+        </div>
+        <button class="btn" id="timer-start">Begin</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<div class="player" id="player" aria-label="Audio player">
+  <button class="play" id="p-toggle" aria-label="Pause"></button>
+  <div class="p-info">
+    <span class="p-title" id="p-title"></span>
+    <input type="range" id="p-range" min="0" max="1000" value="0" aria-label="Seek">
+  </div>
+  <span class="p-time mono" id="p-time">0:00</span>
+</div>
+
+<div class="sit" id="sit" role="dialog" aria-modal="true" aria-label="Meditation timer" hidden>
+  <div class="sit-ring"></div>
+  <div class="sit-time mono" id="sit-time">10:00</div>
+  <p class="sit-status mono" id="sit-status"></p>
+  <div class="sit-actions">
+    <button class="btn ghost" id="sit-pause">Pause</button>
+    <button class="btn ghost" id="sit-end">End</button>
+  </div>
+</div>
+
+<script src="assets/js/site.js"></script>
+<script src="assets/js/meditation.js"></script>
+</body>
+</html>
