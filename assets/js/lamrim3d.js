@@ -2384,8 +2384,8 @@ scene.add(guide);
   makeHead(guide, 0, 1.56, 0);
 })();
 const guideLight = new THREE.PointLight(0xffd8a0, 0.8, 4, 1.4);
-guideLight.position.set(0, 1.5, 0.35);
-guide.add(guideLight);
+scene.add(guideLight);   // kept outside the guide: hiding the guide must not change how many lights there are
+const guideLightAt = new THREE.Vector3(0, 1.5, 0.35);
 const guideGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: 0xffd8a0, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
 guideGlow.scale.set(1.8, 2.4, 1);
 guideGlow.position.set(0, 1.0, 0);
@@ -3333,7 +3333,7 @@ function step(dt, t, render) {
   const inMirrors = player.z < -8.3 && player.z > -17.4;
   avatar.visible = inMirrors;
   if (inMirrors) { avatar.position.set(view.px, 0, view.pz); avatar.rotation.y = view.yaw; }
-  reflectors.forEach(function (r) { r.visible = player.z < -2 && player.z > -19; });
+  reflectors.forEach(function (r) { r.visible = player.z < -7 && player.z > -19; });
   lanternLight.intensity = 10 * (0.94 + Math.sin(t * 6.3) * 0.03 + Math.sin(t * 15.7) * 0.02);
   lanternGlow.material.opacity = 0.26 + Math.sin(t * 6.3) * 0.02;
   // shadow maps are only redrawn near the lights that cast them
@@ -3442,6 +3442,12 @@ function step(dt, t, render) {
   }
   sun.shadow.autoUpdate = player.z < -46;
 
+  guide.updateMatrixWorld();
+  guideLight.position.copy(guideLightAt).applyMatrix4(guide.matrixWorld);
+  guideLight.intensity = guide.visible ? 0.8 : 0;
+  budgetLights(player.x, player.z);
+  watchBatches();
+
   STATIONS.forEach(function (s, i) { if (s.marker.visible) s.marker.position.y = s.layout.look[1] + 0.75 + Math.sin(t * 2 + i) * 0.06; });
 
   updatePanels(dt);
@@ -3537,6 +3543,122 @@ function boxOf(o) {
   boxCache.set(o, b);
   return b;
 }
+// Light budget: every light in the building is shaded on every pixel, which is what made
+// frames slow. Only the lights nearest you are switched on, a fixed number of each kind, so
+// the shaders never have to be rebuilt as you walk (they depend on how many lights there are).
+const LIGHT_SLOTS = { PointLight: 7, SpotLight: 6, PointLightS: 2, SpotLightS: 2, DirectionalLightS: 2 };
+const lightSlots = [];
+function collectLights() {
+  const cats = {};
+  scene.traverse(function (o) {
+    if (!(o.isPointLight || o.isSpotLight || o.isDirectionalLight)) return;
+    const k = o.type + (o.castShadow ? 'S' : '');
+    (cats[k] = cats[k] || []).push(o);
+  });
+  Object.keys(cats).forEach(function (k) { if (LIGHT_SLOTS[k] && cats[k].length > LIGHT_SLOTS[k]) lightSlots.push({ n: LIGHT_SLOTS[k], list: cats[k] }); });
+}
+const lightAt = new THREE.Vector3();
+function budgetLights(px, pz) {
+  lightSlots.forEach(function (c) {
+    c.list.forEach(function (l) { l.getWorldPosition(lightAt); l.userData.rank = (l.intensity > 0 ? 0 : 1e4) + Math.hypot(lightAt.x - px, lightAt.z - pz); });
+    c.list.sort(function (a, b) { return a.userData.rank - b.userData.rank; });
+    c.list.forEach(function (l, i) { l.visible = i < c.n; });
+  });
+}
+
+// Shadow shaders are only built the first time a shadow is drawn. Draw every shadow once
+// now, with every room and every hidden thing shown, so no room stalls on entry.
+function warmShadows() {
+  const hidden = [];
+  scene.traverse(function (o) { if (!o.visible && !o.isLight) { hidden.push(o); o.visible = true; } });
+  cullable.forEach(function (c) { c.shown = null; c.parts.forEach(function (p) { if (!p.userData.batched) p.layers.set(0); }); });
+  const lights = [];
+  scene.traverse(function (o) { if (o.isLight && o.castShadow) { lights.push([o, o.shadow.autoUpdate]); o.shadow.needsUpdate = true; } });
+  renderer.setRenderTarget(composer.renderTarget1);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  lights.forEach(function (l) { l[0].shadow.autoUpdate = l[1]; });
+  hidden.forEach(function (o) { o.visible = false; });
+  cullRooms(player.z);
+}
+
+// Static batching: the building is made of a couple of thousand small pieces, and the browser
+// pays for each one it draws (again for every shadow and mirror). Pieces that never move and
+// share a material are merged into one mesh per area. The originals stay in place, unseen,
+// and are watched: if any of them moves, changes or hides on its own, its batch is taken
+// apart again and the originals take over.
+const batches = [];
+function shownChain(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+function batchStatic() {
+  const keep = new Set();
+  function hold(o) { if (o) o.traverse(function (c) { keep.add(c); }); }
+  [guide, avatar, teacher, diamond, quartz].forEach(hold);
+  STATIONS.forEach(function (st) { hold(st.marker); });
+  envUsers.forEach(hold);
+  Object.keys(doors).forEach(function (g) { (doors[g].leaves || []).forEach(hold); });
+  scene.children.forEach(function (o) { if (o.userData.noCull) hold(o); });
+  scene.updateMatrixWorld(true);
+  const count = new Map();
+  scene.children.forEach(function (o) { let n = 0; o.traverse(function (c) { if (c.isMesh) n++; }); count.set(o, n); });
+  const groups = new Map();
+  const plain = THREE.Object3D.prototype.onBeforeRender;
+  scene.traverse(function (m) {
+    if (!m.isMesh || keep.has(m) || m.isInstancedMesh || m.isSkinnedMesh || m.isReflector || m.isWater) return;
+    const mat = m.material, g = m.geometry;
+    if (Array.isArray(mat) || mat.transparent || Object.keys(g.morphAttributes).length) return;   // (face groups are harmless with one material)
+    if (m.renderOrder !== 0 || m.customDepthMaterial || m.customDistanceMaterial || m.onBeforeRender !== plain) return;
+    if (m.matrixWorld.determinant() < 0) return;
+    let top = m; while (top.parent && top.parent !== scene) top = top.parent;
+    if (top.parent !== scene) return;
+    const sig = Object.keys(g.attributes).sort().map(function (k) { const a = g.attributes[k]; return a.isInterleavedBufferAttribute ? 'x' : k + a.itemSize + (a.normalized ? 'n' : ''); }).join(',');
+    if (sig.indexOf('x') >= 0) return;
+    const key = [Math.floor(m.matrixWorld.elements[14] / 8), mat.uuid, m.castShadow, m.receiveShadow, sig, g.index ? 'i' : '', count.get(top) >= 20 ? top.uuid : ''].join('|');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(m);
+  });
+  groups.forEach(function (list) {
+    if (list.length < 2) return;
+    const geos = list.map(function (m) { return m.geometry.clone().applyMatrix4(m.matrixWorld); });
+    const geo = mergeGeometries(geos, false);
+    geos.forEach(function (x) { x.dispose(); });
+    if (!geo) return;
+    const one = new THREE.Mesh(geo, list[0].material);
+    one.castShadow = list[0].castShadow; one.receiveShadow = list[0].receiveShadow;
+    one.matrixAutoUpdate = false;
+    scene.add(one); one.updateMatrixWorld();
+    geo.computeBoundingBox();
+    const entry = { z0: geo.boundingBox.min.z, z1: geo.boundingBox.max.z, parts: [one], shown: true };
+    cullable.push(entry);
+    const vis = shownChain(list[0]);
+    one.visible = vis;
+    batches.push({ mesh: one, entry: entry, snap: list.map(function (m) {
+      m.userData.batched = true; m.layers.set(2);
+      return { m: m, mat: m.material, mw: m.matrixWorld.clone() };
+    }) });
+  });
+}
+function unbatch(b, i) {
+  scene.remove(b.mesh); b.mesh.geometry.dispose();
+  b.snap.forEach(function (s) { s.m.userData.batched = false; });
+  batches.splice(i, 1);
+  cullable.splice(cullable.indexOf(b.entry), 1);
+  cullable.forEach(function (c) { c.shown = null; });
+  cullRooms(view.pz);
+}
+function watchBatches() {
+  for (let i = batches.length - 1; i >= 0; i--) {
+    const b = batches[i];
+    let vis = null, broken = false;
+    for (let j = 0; j < b.snap.length; j++) {
+      const s = b.snap[j];
+      if (s.m.material !== s.mat || !s.m.matrixWorld.equals(s.mw)) { broken = true; break; }
+      const v = shownChain(s.m);
+      if (vis === null) vis = v; else if (v !== vis) { broken = true; break; }
+    }
+    if (broken) unbatch(b, i); else b.mesh.visible = vis;
+  }
+}
+
 // Room culling: anything well away from where you stand is left out of the frame
 // (walls hide it anyway), which keeps the number of draw calls down.
 const cullable = [];
@@ -3554,7 +3676,7 @@ function cullRooms(pz) {
     const show = c.z1 > pz - 24 && c.z0 < pz + 30;
     if (show === c.shown) return;
     c.shown = show;
-    c.parts.forEach(function (p) { p.layers.set(show ? 0 : 1); });
+    c.parts.forEach(function (p) { if (!p.userData.batched) p.layers.set(show ? 0 : 1); });
   });
 }
 
@@ -3562,12 +3684,17 @@ function cullRooms(pz) {
 // Prepare every material's shaders first, in the background where the browser allows it,
 // so the captures below don't each stall to compile them.
 // (Compiled as for an off-screen target, which is how every frame and capture is drawn.)
+scene.updateMatrixWorld(true);
+collectLights();
+budgetLights(player.x, player.z);
 renderer.setRenderTarget(composer.renderTarget1);
 await renderer.compileAsync(scene, camera).catch(function () {});
 renderer.setRenderTarget(null);
+warmShadows();
 // Mirror, hexagon and crystal reflections: each room is captured once from its centre,
 // with only the rooms around it drawn.
 cullRooms(-13);
+budgetLights(0, -13);
 STATIONS.forEach(function (s) { s.marker.visible = false; });
 envUsers.forEach(function (m) { m.visible = false; });
 reflectors.forEach(function (r) { r.visible = false; });
@@ -3606,12 +3733,10 @@ function limitReflection(list, near) {
     };
   });
 }
-limitReflection(reflectors, new THREE.Box3(new THREE.Vector3(-9, -2, -21), new THREE.Vector3(9, 8, 5)));
-limitReflection([pool], new THREE.Box3(new THREE.Vector3(-9, -2, -36), new THREE.Vector3(9, 10, -15)));
-limitReflection([fountainWater], new THREE.Box3(new THREE.Vector3(-12, -2, -74), new THREE.Vector3(12, 30, -46)));
 // The hexagon's own reflection, for the diamond: captured once, in the hall's sunlight.
 cullRooms(-25);
 atmosphere(-25);
+budgetLights(0, -25);
 pool.visible = false; diamond.visible = false;
 scene.traverse(function (o) { if (o.isSprite && o.visible) { glows.push(o); o.visible = false; } });
 hexCube.update(renderer, scene);
@@ -3619,6 +3744,7 @@ glows.forEach(function (o) { o.visible = true; });
 pool.visible = true; diamond.visible = true;
 cullRooms(-42);
 atmosphere(-42);
+budgetLights(0, -42);
 quartz.visible = false;
 scene.traverse(function (o) { if (o.isSprite && o.visible) { glows.push(o); o.visible = false; } });
 crystalFloor.envMap = null;
@@ -3626,6 +3752,11 @@ crystalCube.update(renderer, scene);
 crystalFloor.envMap = crystalCubeRT.texture;
 glows.forEach(function (o) { o.visible = true; });
 quartz.visible = true;
+batchStatic();
+limitReflection(reflectors, new THREE.Box3(new THREE.Vector3(-9, -2, -21), new THREE.Vector3(9, 8, 5)));
+limitReflection([pool], new THREE.Box3(new THREE.Vector3(-9, -2, -36), new THREE.Vector3(9, 10, -15)));
+limitReflection([fountainWater], new THREE.Box3(new THREE.Vector3(-12, -2, -74), new THREE.Vector3(12, 30, -46)));
+warmShadows();   // again, for the merged pieces
 atmosphere(player.z);
 drawJoy(0);
 applyProgress(true);
@@ -3637,7 +3768,7 @@ hud.begin.textContent = Object.keys(visited).length ? 'Continue the walk' : 'Beg
 // A small handle for testing in the browser console.
 window.__lamrim = {
   player: player, scene: scene, visited: visited, walkable: walkable, startAuto: startAuto, nextStation: nextStation,
-  seeds: seeds, teacher: teacher, byId: byId,
+  seeds: seeds, teacher: teacher, byId: byId, renderer: renderer, composer: composer, bloom: bloom, perf: perf, batches: batches,
   state: function () { return { crossed: crossed, crossing: !!crossing, auto: !!auto, open: Object.keys(openGates) }; },
   step: function (seconds, dt) { dt = dt || 1 / 30; for (let s = 0; s < seconds; s += dt) step(dt, clock.elapsedTime + s, false); },
   renderMs: function (n) {
