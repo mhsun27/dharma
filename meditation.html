@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guided Meditation · Minghao</title>
-<meta name="description" content="Guided meditation recordings and a meditation timer.">
+<meta name="description" content="Guided meditation recordings by Minghao, across themes and levels.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23c79a4a' stroke-width='2'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,41 +41,6 @@
     <ol class="tracks" id="tracks"></ol>
   </section>
 
-  <section class="section" id="timer" aria-labelledby="timer-h">
-    <div class="section-head">
-      <h2 id="timer-h">Meditation timer</h2>
-      <button class="mono link-btn" id="test-bell">▸ hear the bell</button>
-    </div>
-    <div class="timer">
-      <div>
-        <span class="mono muted">Sit in silence for</span>
-        <div class="timer-big" id="timer-preview">10:00</div>
-      </div>
-      <div class="timer-controls">
-        <div class="field">
-          <span class="mono muted">Duration · minutes</span>
-          <div class="chips" id="dur-chips">
-            <button class="chip" data-min="5">5</button>
-            <button class="chip" data-min="10" aria-pressed="true">10</button>
-            <button class="chip" data-min="15">15</button>
-            <button class="chip" data-min="20">20</button>
-            <button class="chip" data-min="30">30</button>
-            <button class="chip" data-min="45">45</button>
-            <input class="chip-input" id="dur-custom" type="number" min="1" max="180" placeholder="other" aria-label="Custom minutes">
-          </div>
-        </div>
-        <div class="field">
-          <span class="mono muted">Interval bell</span>
-          <div class="chips" id="int-chips">
-            <button class="chip" data-int="0" aria-pressed="true">off</button>
-            <button class="chip" data-int="5">every 5</button>
-            <button class="chip" data-int="10">every 10</button>
-          </div>
-        </div>
-        <button class="btn" id="timer-start">Begin</button>
-      </div>
-    </div>
-  </section>
 </main>
 
 
@@ -88,15 +53,6 @@
   <span class="p-time mono" id="p-time">0:00</span>
 </div>
 
-<div class="sit" id="sit" role="dialog" aria-modal="true" aria-label="Meditation timer" hidden>
-  <div class="sit-ring"></div>
-  <div class="sit-time mono" id="sit-time">10:00</div>
-  <p class="sit-status mono" id="sit-status"></p>
-  <div class="sit-actions">
-    <button class="btn ghost" id="sit-pause">Pause</button>
-    <button class="btn ghost" id="sit-end">End</button>
-  </div>
-</div>
 
 <script src="assets/js/site.js"></script>
 <script src="assets/js/meditation.js"></script>
