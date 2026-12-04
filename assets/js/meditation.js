@@ -6,11 +6,11 @@
   // level groups the list (Beginner, Intermediate, Advanced); theme is the filter tag.
   // Leave src empty to show the entry as "coming soon".
   var TRACKS = [
-    { title: 'Breathing exercise', level: 'Beginner', theme: 'Breath', length: '— min', src: '' },
+    { title: 'Breathing exercise & Body Scanning', level: 'Beginner', theme: 'Foundations', length: '— min', src: '' },
     { title: 'Preliminary meditation', level: 'Beginner', theme: 'Foundations', length: '— min', src: '' },
-    { title: 'Loving-kindness meditation I', level: 'Beginner', theme: 'Love', length: '— min', src: '' },
-    { title: 'Loving-kindness meditation II', level: 'Beginner', theme: 'Love', length: '— min', src: '' },
-    { title: 'Tonglen meditation', level: 'Intermediate', theme: 'Compassion', length: '— min', src: '' },
+    { title: 'Loving-kindness meditation I', level: 'Beginner', theme: 'Love/Compassion', length: '— min', src: '' },
+    { title: 'Loving-kindness meditation II', level: 'Beginner', theme: 'Love/Compassion', length: '— min', src: '' },
+    { title: 'Tonglen meditation', level: 'Intermediate', theme: 'Love/Compassion', length: '— min', src: '' },
     { title: 'Single-point focus meditation', level: 'Intermediate', theme: 'Concentration', length: '— min', src: '' }
   ];
   var LEVELS = ['Beginner', 'Intermediate', 'Advanced'];

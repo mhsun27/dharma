@@ -1,166 +1,137 @@
-// Text for the Lam Rim walk. Draft wording, written as a paraphrase — edit freely.
+// Text for the Lam Rim walk. My own paraphrase.
 // Station order is the walking order; `room` groups stations behind each door.
 // The Diamond Way stations (room "diamond") stay deliberately brief: outline only.
 window.LAMRIM = {
   credit: 'The structure of this path follows Geshe Michael Roach’s teaching “The Mandala of the Steps to Enlightenment” (Asian Classics Institute, 1999), based on Je Tsongkapa’s Source of All My Good. The words here are my own.',
-  intro: 'The stages of the path to awakening, laid out as a building you walk through — from a dark forest, across a river, through rooms that grow larger and brighter, to an open courtyard at the centre.',
+  intro: 'Get ready to walk the stages of the path to enlightenment.',
 
   stations: [
     {
       id: 'river', room: 'approach', scope: 'The approach', verse: 'Verse 1',
       title: 'The guide on the far bank',
       body: [
-        'Every path starts with someone who has walked it before. Across the water, a guide is waiting.',
-        'In this tradition the teacher comes first, because everything after depends on learning from someone who knows the way. Picture them however helps you most — and picture them kindly, without judging by appearances.'
-      ],
-      reflection: 'Who has guided you so far, perhaps without your noticing?'
+        'With any kind of learning, we need a teacher or someone who knows the path well. We have encountered many different teachers, sometimes without even noticing them, as we grew up and became who we are today. The same is true of the path to enlightenment. We cannot get enlightened on our own, without a personal guide or teacher.',
+        'Visualize someone you consider a teacher waiting on the riverbank. They are delighted to see you and will guide you along the path to enlightenment.'
+      ]
     },
     {
       id: 'boat', room: 'approach', scope: 'The approach', verse: 'Verse 2',
       title: 'The boat',
       body: [
         'This boat is your life as it is right now: a body that works, a mind that can think clearly, some time, and enough curiosity to be here.',
-        'Conditions like these are rare, and they don’t last. The point isn’t to feel lucky — it’s to use them while you have them.'
+        'Conditions like these are rare, and they don’t last. One day the boat will fall apart, so let’s use these conditions while we have them to get as far as we can.'
       ],
-      reflection: 'Which of your good conditions would you miss most if it were gone?',
-      hint: 'Walk to the water\u2019s edge to step in'
+      hint: 'Walk to the water’s edge to step in'
     },
     {
       id: 'coffin', room: 'lesser', scope: 'Lesser scope', verse: 'Verses 3–4',
       title: 'The coffin',
       body: [
         'A glass-topped coffin. Look in, and the face is your own.',
-        'Death is certain; its timing is not. The question here is simple: if today were the last day, is this how you’d want to spend it? Not to frighten — to let go of what doesn’t matter.'
-      ],
-      reflection: 'If you knew you would die tonight, what would you stop doing today?'
+        'Death is the only certain thing in this life, and we have no idea when that date will fall. If today were the last day, is this how you’d want to spend it? Perhaps this can be a wake-up call that pushes us to do what is truly important, such as investigating the cause of and solution to suffering.'
+      ]
     },
     {
       id: 'fire', room: 'lesser', scope: 'Lesser scope', verse: 'Verses 3–4',
       title: 'The fire',
       body: [
         'Under the glass lie the things you regret, small and crawling. Carry them here and let them burn.',
-        'Actions bring results that match them: kindness brings kindness, harm brings harm, and neither simply fades away. Honest regret and a clear resolve are how old harm is cleared.'
-      ],
-      reflection: 'What would you like to put into the fire?'
+        'Actions bring results that match them: kindness brings kindness, harm brings harm, and neither simply fades away. We can start clearing old harm through honest regret and a clear resolve.'
+      ]
     },
     {
       id: 'robe', room: 'lesser', scope: 'Lesser scope', verse: 'Verses 3–4',
       title: 'The robe',
       body: [
         'The good you’ve done becomes jewels on a robe. Put it on.',
-        'Refuge isn’t a hiding place; it’s understanding. When someone is unkind, you can choose not to answer in kind — “okay, how do we fix this?” That choice is the protection.'
-      ],
-      reflection: 'Where could you choose not to react this week?'
+        'Refuge isn’t a hiding place; it’s understanding. When someone is unkind, instead of responding with anger, you can ask, “Okay, how do we fix this?” Being able to free yourself from that old pattern is one of the first steps toward ending your suffering.'
+      ]
     },
     {
       id: 'windows', room: 'medium', scope: 'Medium scope', verse: 'Verse 5',
       title: 'The hallway of windows',
-      body: [
-        'Through each window, something lovely — and the same thing, years from now.',
-        'The good things in life wear out as we enjoy them. Seeing this isn’t meant to make us sad; it turns our wish toward something that lasts.'
-      ],
-      reflection: 'What are you spending like fuel that you could invest instead?'
+      body: ['Your friends, your family, your treasured things, and even your own body. The good things in life wear out as we enjoy them. We have to let go of the things we are attached to in this life.']
     },
     {
       id: 'mirrors', room: 'medium', scope: 'Medium scope', verse: 'Verse 6',
       title: 'The room of mirrors',
-      body: [
-        'Mirrors on every wall, and small glass figures on the floor. Move carefully.',
-        'What we meet reflects what we’ve done, so the real work is in our own actions. Ethics here means care with small things — watching the mind the way you’d carry a bowl filled to the brim.'
-      ],
-      reflection: 'Which small, repeated habit shapes your days the most?'
+      body: ['The room of mirrors is just like our reality, because we are only seeing the world through the filters of our own mind. Everything we see is merely a projection that comes from impressions in our own mind, planted by how we have treated others in the past. If this is true, we need to change our actions to change our perception of the world.']
     },
     {
       id: 'incense', room: 'great', scope: 'Great scope', verse: 'Verse 7',
       title: 'The incense',
       body: [
         'Light the incense and let it fill the room.',
-        'This is bodhichitta: wanting to become fully awake, not for yourself alone but so you can help everyone. Each practice on these six walls only becomes a perfection when this scent is in the air.'
-      ],
-      reflection: 'Who would you most want to be able to help?'
+        'This scent is bodhichitta: the wish to become enlightened so that we can help every living being, not just ourselves. The six practices in this room only become perfections when we do them with this wish in mind.'
+      ]
     },
     {
       id: 'giving', room: 'great', scope: 'Great scope · the six perfections', verse: 'Verse 8',
       title: 'Giving',
-      body: [
-        'A gift wrapped in white with a red ribbon. Inside: something material, a promise of safety, some love, and a few words of wisdom — the four kinds of giving.'
-      ],
-      reflection: 'Which kind of giving comes easily to you, and which doesn’t?'
+      body: ['A gift wrapped in white with a red ribbon. Inside are the four kinds of giving: material things, a sense of safety, love, and the teachings themselves. Whatever we give to others plants a seed for us to receive the same in the future.']
     },
     {
       id: 'ethics', room: 'great', scope: 'Great scope · the six perfections', verse: 'Verse 8',
       title: 'Ethics',
-      body: [
-        'A small tree, carefully tended. Its roots, trunk and branches are the commitments we keep, from basic decency up to the deepest vows.'
-      ],
-      reflection: 'Which commitment of yours most needs tending?'
+      body: ['A small tree that needs care every day. Ethics means keeping our commitments, from simply not harming others up to the deepest vows. Like a tree, they only grow strong if we look after them.']
     },
     {
       id: 'patience', room: 'great', scope: 'Great scope · the six perfections', verse: 'Verse 8',
       title: 'Not getting angry',
-      body: [
-        'A still pool edged with moss. Patience here means catching the surge of anger before it carries you away — and staying as clear as this water.'
-      ],
-      reflection: 'What reliably makes the water ripple for you?'
+      body: ['A still pool edged with moss. Anger is one of the most destructive emotions, because a moment of it can wipe out much of the good we have done. Patience means catching anger before it carries us away, so the mind stays as clear as this water.']
     },
     {
       id: 'joy', room: 'great', scope: 'Great scope · the six perfections', verse: 'Verse 8',
       title: 'Joyful effort',
-      body: [
-        'A bright window, children playing outside. Effort on this path is meant to be light, even delighted — joy in doing good.'
-      ],
-      reflection: 'When does doing good feel like play for you?'
+      body: ['A bright window with children playing outside. Nobody has to push children to play. Effort on this path should feel the same: not forcing ourselves, but enjoying doing good.']
     },
     {
       id: 'concentration', room: 'great', scope: 'Great scope · the six perfections', verse: 'Verse 9',
       title: 'Concentration',
       body: [
         'A microscope with a small tag: “use me one hour a day.”',
-        'Calm, steady attention is a tool, not a goal. The mind has to settle like still water before it can reflect anything clearly.'
-      ],
-      reflection: 'Where in your day could an hour of stillness fit?'
+        'Before the mind can see anything clearly, it has to be calm and steady, like still water. That is why we practice concentration every day, even if only for a short time.'
+      ]
     },
     {
       id: 'wisdom', room: 'great', scope: 'Great scope · the six perfections', verse: 'Verse 9',
       title: 'Wisdom',
       body: [
         'Place the diamond under the microscope.',
-        'Wisdom is seeing how things really are — free of the fixed nature we project onto them. Even a clear glimpse changes the rest of the path.'
-      ],
-      reflection: 'What do you see differently when you look more closely?'
+        'Wisdom means seeing how things really are. Nothing has a fixed or inherent nature of its own. Things appear the way they do because of the impressions in our own mind, as we saw in the room of mirrors. Seeing this clearly, even once, changes the whole path.'
+      ]
     },
     {
       id: 'palace', room: 'diamond', scope: 'The Diamond Way', verse: 'Verse 10',
       title: 'The crystal hall',
       body: [
         'A round hall of light. At its centre sits a teacher you have known and trusted for many years.',
-        'Here the deeper practices are opened: four seeds are planted, and the commitments that protect them are given. This part of the path is taught in person, after the right preparation — so here it stays an outline.'
+        'Here the teacher opens the deeper practices. Four seeds are planted, and we take commitments to protect them. These practices are taught in person, after the right preparation, so here we only give an outline.'
       ]
     },
     {
       id: 'book', room: 'diamond', scope: 'The Diamond Way', verse: 'Verse 11',
       title: 'The book of commitments',
-      body: ['Commitments taken at the threshold, kept with care.']
+      body: ['A book of the commitments we take when we enter these practices. We keep them with care.']
     },
     {
       id: 'lamps', room: 'diamond', scope: 'The Diamond Way', verse: 'Verse 12',
       title: 'Four lamps',
-      body: ['Four lamps for four long retreats.']
+      body: ['Four lamps, one for each of the four long retreats on this part of the path.']
     },
     {
       id: 'stages', room: 'diamond', scope: 'The Diamond Way', verse: 'Verse 12',
       title: 'Two archways',
-      body: ['Two stages of inner practice: learning to see the world as pure, and the subtle work that completes it.']
+      body: ['Two archways for the two stages of inner practice. In the first, we learn to see the world as pure. In the second, we complete that work at a subtler level.']
     },
     {
       id: 'fountain', room: 'centre', scope: 'The courtyard', verse: 'Verses 13–14',
       title: 'The courtyard',
       body: [
         'Open sky, warm stone, the sound of water. Rest here.',
-        'This is where the whole walk was leading: a mind with no anger, clear and kind, able to help wherever it’s needed.',
-        'Before leaving, a wish — that our teachers stay well, that good companions surround us, and that we meet this path again.'
-      ],
-      reflection: 'What will you carry back with you?'
+        'This is where the whole walk was leading: a mind completely free of anger, clear and kind, able to help others wherever it is needed.',
+        'Before we leave, we make a wish: that our teachers stay well, that good friends surround us, and that we meet this path again in every life.'
+      ]
     }
   ]
 };
