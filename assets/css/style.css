@@ -289,14 +289,6 @@ body.home-still .scroll canvas { background: url(../img/xiao-xiang.jpg) center /
   animation: rise 1.8s var(--ease) 1.4s forwards;
   text-shadow: var(--title-glow);
 }
-.home-copy .cue {
-  margin-top: 26px;
-  color: var(--faint);
-  opacity: 0;
-  animation: fade 1.6s ease 3.6s forwards;
-}
-.home-copy .cue span { transition: opacity .9s ease; }
-.home-copy .cue span.out { opacity: 0; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes fade { to { opacity: 1; } }
@@ -522,11 +514,12 @@ a.post-row:hover h3 { color: var(--accent); }
   align-items: start;
 }
 .portrait {
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
-  border: 1px dashed var(--line-strong);
-  display: grid;
-  place-items: center;
-  color: var(--faint);
+  object-fit: cover;
+  border-radius: 3px;
 }
 .about-text { font-size: 21px; line-height: 1.75; }
 .about-text > * + * { margin-top: 1.1em; }

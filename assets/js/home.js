@@ -1,29 +1,17 @@
 // Home: an old ink-and-silk landscape mounted across the page like a handscroll, barely moving.
 // Mist drifts along the foot of the hills and, where the whole painting doesn't fit, the view
-// slides very slowly along it. The mist thickens and thins with the breathing cue (4s in,
+// slides very slowly along it. The mist thickens and thins on a slow breath (4s in,
 // 6s out). In dark mode the same scene is seen at night.
 (function () {
   var cv = document.getElementById('field');
-  var cue = document.getElementById('cue');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SRC = 'assets/img/xiao-xiang.jpg', IMG_ASPECT = 2000 / 708;
   var INHALE = 4, EXHALE = 6, CYCLE = INHALE + EXHALE;
-  var phase = 'in';
 
   function ease(x) { return 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x))); }
   function breath(t) {
     var c = t % CYCLE;
     return c < INHALE ? ease(c / INHALE) : 1 - ease((c - INHALE) / EXHALE);
-  }
-  function setCue(t) {
-    var next = (t % CYCLE) < INHALE ? 'in' : 'out';
-    if (next === phase) return;
-    phase = next;
-    cue.classList.add('out');
-    setTimeout(function () {
-      cue.textContent = next === 'in' ? 'breathe in' : 'breathe out';
-      cue.classList.remove('out');
-    }, 700);
   }
   function isNight() {
     var t = document.documentElement.dataset.theme;
@@ -116,7 +104,6 @@
     if (t0 === null) t0 = ts;
     var t = ts / 1000;
     draw(t, (ts - t0) / 1000);
-    setCue(t);
     requestAnimationFrame(frame);
   }
   function still() { night = isNight() ? 1 : 0; draw(0, 60); }
