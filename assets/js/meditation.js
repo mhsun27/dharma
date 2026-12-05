@@ -18,7 +18,7 @@
   // ---- Listen counter ---------------------------------------------------
   // Counts plays with GoatCounter (free, no cookies). Put the account code here,
   // e.g. 'minghao' for https://minghao.goatcounter.com. Empty = nothing is sent.
-  var GOATCOUNTER = '';
+  var GOATCOUNTER = 'minghao';
   var SPEEDS = [0.75, 1, 1.25, 1.5];
 
   var ICON_PLAY = '<svg viewBox="0 0 12 12"><path d="M2.5 1.2v9.6L10.5 6z"/></svg>';
@@ -169,6 +169,7 @@
   audio.addEventListener('playing', function () { count('listen'); });
   function count(kind) {
     if (!GOATCOUNTER || current < 0) return;
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; // don't count local testing
     var slug = TRACKS[current].src.split('/').pop().replace(/\.[^.]+$/, '');
     var key = kind + '/' + slug;
     if (counted[key]) return;
