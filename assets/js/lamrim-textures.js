@@ -171,21 +171,36 @@ export function waterNormals() {
   return tex(normalFrom(h, S, 9), false);
 }
 
-// Woven wool for robes and curtains.
-export function cloth(color, pattern) {
-  const S = 256;
-  const lo = field(S, 3, 3, 71);
+// Woven wool for robes and curtains. The weave is a small tile with a whole number of
+// threads (8 pixels each), so it never beats against the pixel grid into a dot pattern.
+// A cloth with a `pattern` gets the pattern painted once, large and without threads; its
+// weave comes from the normal map, which repeats on its own (`weave` = repeats across).
+export function cloth(color, pattern, opts) {
+  opts = opts || {};
+  const W = 256, TH = Math.PI / 4;
+  const lo = field(W, 3, 3, 71);
   color = color || [120, 32, 30];
-  const map = paint(S, function (i, j, k) {
-    const weave = 0.93 + 0.07 * (Math.sin(i * 1.6) * Math.sin(j * 1.6));
-    let m = weave * (0.85 + 0.15 * lo[k]);
-    let c = color;
-    if (pattern) c = pattern(i / S, j / S) || color;
-    return [c[0] * m, c[1] * m, c[2] * m];
-  });
-  const h = new Float32Array(S * S);
-  for (let k = 0; k < h.length; k++) { const i = k % S, j = Math.floor(k / S); h[k] = 0.5 + 0.5 * Math.sin(i * 1.6) * Math.sin(j * 1.6); }
-  return { map: tex(map, true), normalMap: tex(normalFrom(h, S, 2), false) };
+  const thread = function (i, j) { return Math.sin((i + 0.5) * TH) * Math.sin((j + 0.5) * TH); };
+  const h = new Float32Array(W * W);
+  for (let k = 0; k < h.length; k++) h[k] = 0.5 + 0.5 * thread(k % W, Math.floor(k / W));
+  const normalMap = tex(normalFrom(h, W, 2), false);
+  let map;
+  if (!pattern) {
+    map = paint(W, function (i, j, k) {
+      const m = (0.95 + 0.05 * thread(i, j)) * (0.85 + 0.15 * lo[k]);
+      return [color[0] * m, color[1] * m, color[2] * m];
+    });
+  } else {
+    const S = opts.size || 512, q = W / S;
+    map = paint(S, function (i, j) {
+      const m = 0.85 + 0.15 * lo[Math.floor(j * q) * W + Math.floor(i * q)];
+      const c = pattern(i / S, j / S) || color;
+      return [c[0] * m, c[1] * m, c[2] * m];
+    });
+    const w = opts.weave || [8, 8];
+    normalMap.repeat.set(w[0], w[1]);
+  }
+  return { map: tex(map, true), normalMap: normalMap };
 }
 
 // A painted frieze for interior beams: bands of red, blue, green and gold.

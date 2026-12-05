@@ -682,7 +682,7 @@ pointLight(0xffc888, 1.8, 4.5, 0, 2.2, 4.2);          // light falling on the cu
 (function baseWall() {
   wall([-6, 3], [6, 3], { door: { w: 2, h: 2.6 }, dado: 0.85, frieze: true });
   const red = std(0x6e1e1a, { roughness: 0.6 });
-  [-1.08, 1.08].forEach(function (x) { shade(mesh(boxGeo(0.16, 2.7, 0.3), red, x, 1.35, 3)); });
+  [-1.07, 1.07].forEach(function (x) { shade(mesh(boxGeo(0.18, 2.7, 0.3), red, x, 1.35, 3)); });   // laps over the wall's cut edge, so the two faces don't flicker
   shade(mesh(boxGeo(2.4, 0.18, 0.32), red, 0, 2.7, 3));
   shade(mesh(boxGeo(2.45, 0.04, 0.34), M.gold, 0, 2.8, 3));
   // curtain: saffron cloth, blue border, a knot-like lattice at its centre
@@ -693,8 +693,8 @@ pointLight(0xffc888, 1.8, 4.5, 0, 2.2, 4.2);          // light falling on the cu
     if (d < 0.2 && (Math.abs((u * 18) % 2 - 1) < 0.25 || Math.abs((v * 14) % 2 - 1) < 0.25)) return [32, 56, 110];
     if (Math.abs(d - 0.21) < 0.012) return [236, 214, 160];
     return null;
-  });
-  const g = new THREE.PlaneGeometry(1.9, 2.5, 40, 1);
+  }, { size: 1024, weave: [16, 21] });
+  const g = new THREE.PlaneGeometry(1.95, 2.5, 40, 1);   // reaches the jambs, so the next room doesn't show at the edges
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 11) * 0.035);
   g.computeVertexNormals();
@@ -818,17 +818,18 @@ const robeGems = [];
   }
   lathe.computeVertexNormals();
   const wool = new THREE.MeshPhysicalMaterial({ map: T.wool.map, normalMap: T.wool.normalMap, roughness: 0.9, sheen: 0.8, sheenColor: new THREE.Color(0xd06a50), sheenRoughness: 0.6, side: THREE.DoubleSide });
-  T.wool.map.repeat.set(3, 3); T.wool.normalMap.repeat.set(3, 3);
+  T.wool.map.repeat.set(12, 8); T.wool.normalMap.repeat.set(12, 8);
   shade(mesh(lathe, wool, 0, 0, 0, robe));
   shade(mesh(new THREE.TorusGeometry(0.2, 0.05, 10, 32), new THREE.MeshPhysicalMaterial({ color: 0xc8862a, roughness: 0.8, sheen: 0.6, sheenColor: new THREE.Color(0xffd080) }), 0, 1.9, 0, robe)).rotation.x = Math.PI / 2;
-  const gemMats = [0, 1, 2].map(function () { return new THREE.MeshPhysicalMaterial({ color: 0xf4f8ff, roughness: 0, metalness: 0.1, emissive: 0xbfd8ff, emissiveIntensity: 0.6 }); });
+  const gemMats = [0, 1, 2].map(function () { return new THREE.MeshStandardMaterial({ color: 0xa9bde0, roughness: 0.1, metalness: 0.35, flatShading: true, emissive: 0xbfd8ff, emissiveIntensity: 0.12 }); });
+  const gemGeo = new THREE.IcosahedronGeometry(0.016, 0);   // many small facets, so each stone catches the light unevenly
   for (let i = 0; i < 46; i++) {
     const y = 0.25 + rnd() * 1.55;
     let r = 0.6;
     for (let k = 0; k < prof.length - 1; k++) if (y <= prof[k][1] && y >= prof[k + 1][1]) { const f = (y - prof[k + 1][1]) / (prof[k][1] - prof[k + 1][1]); r = prof[k + 1][0] + (prof[k][0] - prof[k + 1][0]) * f; }
     const a = rnd() * Math.PI * 2;
     const fold = 1 + (0.06 + 0.06 * (1.9 - y) / 1.9) * Math.sin(a * 13 + Math.sin(y * 3) * 0.6);
-    const m = mesh(new THREE.OctahedronGeometry(0.018, 0), gemMats[i % 3], Math.cos(a) * r * fold * 1.02, y, Math.sin(a) * r * fold * 1.02, robe);
+    const m = mesh(gemGeo, gemMats[i % 3], Math.cos(a) * r * fold * 1.02, y, Math.sin(a) * r * fold * 1.02, robe);
     m.rotation.set(rnd() * 3, rnd() * 3, 0);
     robeGems.push(m);
   }
@@ -932,8 +933,8 @@ for (let z = 2.2; z > -9; z -= 1.4) {
     if (Math.abs(d - 0.32) < 0.03) return [196, 146, 66];
     if (d < 0.14) return [30, 46, 84];
     return null;
-  });
-  c.map.repeat.set(1, 7); c.normalMap.repeat.set(1, 7);
+  }, { weave: [8, 83] });
+  c.map.repeat.set(1, 7);
   const r = mesh(new THREE.PlaneGeometry(1.1, 11.4), new THREE.MeshStandardMaterial({ map: c.map, normalMap: c.normalMap, roughness: 1 }), 0, 0.008, -3.1);
   r.rotation.x = -Math.PI / 2; r.receiveShadow = true;
 })();
@@ -980,7 +981,7 @@ const valances = [];
     if (v > 0.34) return [176, 44, 36];
     if (v > 0.18) return [40, 110, 72];
     return [214, 160, 54];
-  });
+  }, { weave: [12, 2.5] });
   WIN.z.forEach(function (z, i) {
     const g = new THREE.PlaneGeometry(1.6, 0.34, 32, 4);
     g.userData.base = g.attributes.position.array.slice();
@@ -1516,16 +1517,18 @@ function chogtse(deg, d, h) {
 
 // Patience: a still round pool in the left corner, edged with stone and moss.
 const POOL = hexAt(180, 5.5);
+const poolPads = [];
 const pool = new Reflector(new THREE.CircleGeometry(0.98, 48), {
   textureWidth: Math.round(window.innerWidth * renderer.getPixelRatio() * 0.5),
   textureHeight: Math.round(window.innerHeight * renderer.getPixelRatio() * 0.5),
-  color: 0x6c7a76, clipBias: 0.002, multisample: 0
+  color: 0x6c7a76, clipBias: 0.002, multisample: COARSE ? 0 : 4
 });
 pool.position.set(POOL[0], 0.1, POOL[1]);
 pool.rotation.x = -Math.PI / 2;
 scene.add(pool);
 (function poolEdge() {
-  const rim = new THREE.LatheGeometry([[0.97, 0.02], [0.99, 0.16], [1.05, 0.2], [1.2, 0.19], [1.26, 0.1], [1.27, 0]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 64);
+  // (profile runs from the outer foot up and over to the water, so the faces look outward)
+  const rim = new THREE.LatheGeometry([[1.27, 0], [1.26, 0.1], [1.2, 0.19], [1.05, 0.2], [0.99, 0.16], [0.97, 0.02]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 64);
   shade(mesh(rim, surface(T.stone, { roughness: 0.85, color: 0xb8b0a4 }), POOL[0], 0, POOL[1]));
   const moss = std(0x4a6a34, { roughness: 1 });
   for (let k = 0; k < 22; k++) {
@@ -1537,6 +1540,8 @@ scene.add(pool);
   [[0.35, 0.2, 0.14], [-0.3, -0.38, 0.11], [0.1, -0.5, 0.09]].forEach(function (l, i) {
     const m = mesh(new THREE.CircleGeometry(l[2], 24, 0.3, Math.PI * 2 - 0.3), leaf, POOL[0] + l[0], 0.104, POOL[1] + l[1]);
     m.rotation.set(-Math.PI / 2, 0, i * 1.7); m.receiveShadow = true;
+    m.renderOrder = 1;            // kept as its own piece, so it can be left out of the reflection
+    poolPads.push(m);
   });
 })();
 block(POOL[0], POOL[1], 1.15);
@@ -2118,7 +2123,8 @@ fountainWater.position.set(0, 0.46, FZ);
 fountainWater.material.uniforms.size.value = 3;
 scene.add(fountainWater);
 (function fountain() {
-  const rim = new THREE.LatheGeometry([[1.84, 0.3], [1.86, 0.55], [1.95, 0.6], [2.2, 0.6], [2.26, 0.55], [2.28, 0.1], [2.34, 0.04], [2.36, 0]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 96);
+  // (profile runs from the outer foot up and over to the water, so the faces look outward)
+  const rim = new THREE.LatheGeometry([[2.36, 0], [2.34, 0.04], [2.28, 0.1], [2.26, 0.55], [2.2, 0.6], [1.95, 0.6], [1.86, 0.55], [1.84, 0.3]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 96);
   shade(mesh(rim, sandstone, 0, 0, FZ));
   mesh(new THREE.CircleGeometry(1.86, 48), std(0x3a5a5a, { roughness: 0.9 }), 0, 0.3, FZ).rotation.x = -Math.PI / 2;
   const col = new THREE.LatheGeometry([[0, 0.3], [0.32, 0.3], [0.3, 0.42], [0.2, 0.5], [0.16, 0.6], [0.14, 1.3], [0.18, 1.38], [0.12, 1.45], [0.1, 1.5]].map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 32);
@@ -2398,7 +2404,7 @@ avatar.children.slice().forEach(function (c) { if (c.isLight || c.isSprite) avat
 (function () {
   for (let i = 0; i < 30; i++) {
     const y = 0.3 + rnd() * 0.95, a = rnd() * Math.PI * 2, rr = 0.33 - (y - 0.3) * 0.08;
-    const g = mesh(new THREE.OctahedronGeometry(0.014, 0), robe.userData.gemMats[i % 3], Math.cos(a) * rr, y, Math.sin(a) * rr, avatar);
+    const g = mesh(new THREE.IcosahedronGeometry(0.012, 0), robe.userData.gemMats[i % 3], Math.cos(a) * rr, y, Math.sin(a) * rr, avatar);
     g.rotation.set(rnd() * 3, rnd() * 3, 0);
   }
 })();
@@ -3304,7 +3310,7 @@ function step(dt, t, render) {
       b.position.x = -0.3 + Math.sin(t * 0.9 + i) * 0.03;
       b.rotation.y = Math.cos(t * 0.7 + i * 1.3) * 0.6;
     });
-    robe.userData.gemMats.forEach(function (m, i) { m.emissiveIntensity = 0.35 + 0.9 * Math.pow(0.5 + 0.5 * Math.sin(t * (1.3 + i * 0.7) + i * 2), 6); });
+    robe.userData.gemMats.forEach(function (m, i) { m.emissiveIntensity = 0.1 + 0.9 * Math.pow(0.5 + 0.5 * Math.sin(t * (1.3 + i * 0.7) + i * 2), 6); });
     butterFlames.forEach(function (f, i) { const k = 1 + Math.sin(t * 11 + i * 1.9) * 0.12; f.scale.set(0.12 * k, 0.18 * k, 1); });
     dust.parts.forEach(function (d, i) {
       d.y += d.s * dt * 0.25; if (d.y > 3.4) d.y = 0.3;
@@ -3755,6 +3761,15 @@ quartz.visible = true;
 batchStatic();
 limitReflection(reflectors, new THREE.Box3(new THREE.Vector3(-9, -2, -21), new THREE.Vector3(9, 8, 5)));
 limitReflection([pool], new THREE.Box3(new THREE.Vector3(-9, -2, -36), new THREE.Vector3(9, 10, -15)));
+// The lily pads lie flat on the water: mirrored, they would only show as a rough fringe around themselves.
+(function () {
+  const base = pool.onBeforeRender;
+  pool.onBeforeRender = function (rd, sc, cam) {
+    poolPads.forEach(function (m) { m.visible = false; });
+    base.call(pool, rd, sc, cam);
+    poolPads.forEach(function (m) { m.visible = true; });
+  };
+})();
 limitReflection([fountainWater], new THREE.Box3(new THREE.Vector3(-12, -2, -74), new THREE.Vector3(12, 30, -46)));
 warmShadows();   // again, for the merged pieces
 atmosphere(player.z);
