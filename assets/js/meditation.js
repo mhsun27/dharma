@@ -6,7 +6,7 @@
   // level groups the list (Beginner, Intermediate, Advanced); theme is the filter tag.
   // Leave src empty to show the entry as "coming soon".
   var TRACKS = [
-    { title: 'Preliminary - Breathing exercise & Body Scanning', level: 'Beginner', theme: 'Foundations', length: '12 min', src: 'audio/breathing-body-scan.m4a' },
+    { title: 'Preliminary practice I - Breathing exercise & Body Scanning', level: 'Beginner', theme: 'Foundations', length: '12 min', src: 'audio/breathing-body-scan.m4a' },
     { title: 'Preliminary practice II - Your Spiritual Teacher', level: 'Beginner', theme: 'Foundations', length: '16 min', src: 'audio/spiritual-teacher.m4a' },
     { title: 'Loving-kindness meditation I - The strangers our lives depend on', level: 'Beginner', theme: 'Love/Compassion', length: '18 min', src: 'audio/loving-kindness-strangers.m4a' },
     { title: 'Loving-kindness meditation II', level: 'Beginner', theme: 'Love/Compassion', length: '— min', src: '' },
