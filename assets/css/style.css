@@ -443,6 +443,22 @@ body.home-still .scroll canvas { background: url(../img/xiao-xiang.jpg) center /
 .p-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .p-title { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p-time { flex: none; color: var(--muted); letter-spacing: .08em; }
+.p-btn {
+  flex: none;
+  min-width: 34px; height: 30px;
+  padding: 0 6px;
+  border: 0; background: none;
+  font-size: 12px; letter-spacing: .04em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .3s;
+}
+.p-btn:hover { color: var(--accent); }
+.player .p-btn + .p-btn { margin-left: -10px; }
+@media (max-width: 480px) {
+  .player { gap: 10px; padding-right: 12px; }
+  .p-time { font-size: 11px; letter-spacing: 0; }
+}
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;

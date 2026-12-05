@@ -6,7 +6,7 @@
   // level groups the list (Beginner, Intermediate, Advanced); theme is the filter tag.
   // Leave src empty to show the entry as "coming soon".
   var TRACKS = [
-    { title: 'Breathing exercise & Body Scanning', level: 'Beginner', theme: 'Foundations', length: '— min', src: '' },
+    { title: 'Breathing exercise & Body Scanning', level: 'Beginner', theme: 'Foundations', length: '12 min', src: 'audio/breathing-body-scan.m4a' },
     { title: 'Preliminary meditation', level: 'Beginner', theme: 'Foundations', length: '— min', src: '' },
     { title: 'Loving-kindness meditation I', level: 'Beginner', theme: 'Love/Compassion', length: '— min', src: '' },
     { title: 'Loving-kindness meditation II', level: 'Beginner', theme: 'Love/Compassion', length: '— min', src: '' },
@@ -14,6 +14,12 @@
     { title: 'Single-point focus meditation', level: 'Intermediate', theme: 'Concentration', length: '— min', src: '' }
   ];
   var LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+  // ---- Listen counter ---------------------------------------------------
+  // Counts plays with GoatCounter (free, no cookies). Put the account code here,
+  // e.g. 'minghao' for https://minghao.goatcounter.com. Empty = nothing is sent.
+  var GOATCOUNTER = '';
+  var SPEEDS = [0.75, 1, 1.25, 1.5];
 
   var ICON_PLAY = '<svg viewBox="0 0 12 12"><path d="M2.5 1.2v9.6L10.5 6z"/></svg>';
   var ICON_PAUSE = '<svg viewBox="0 0 12 12"><path d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z"/></svg>';
@@ -115,10 +121,62 @@
   audio.addEventListener('timeupdate', function () {
     if (!seeking && audio.duration) range.value = (audio.currentTime / audio.duration) * 1000;
     timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+    if (audio.duration && audio.currentTime / audio.duration > 0.9) count('finish');
   });
   range.addEventListener('input', function () { seeking = true; });
   range.addEventListener('change', function () {
     if (audio.duration) audio.currentTime = (range.value / 1000) * audio.duration;
     seeking = false;
   });
+
+  // back 15 seconds
+  document.getElementById('p-back').addEventListener('click', function () {
+    audio.currentTime = Math.max(0, audio.currentTime - 15);
+  });
+
+  // playback speed, remembered between visits
+  var speedBtn = document.getElementById('p-speed');
+  var speed = 1;
+  try { var saved = Number(localStorage.getItem('speed')); if (SPEEDS.indexOf(saved) >= 0) speed = saved; } catch (e) {}
+  function setSpeed(v) {
+    speed = v;
+    audio.playbackRate = v;
+    audio.defaultPlaybackRate = v;
+    speedBtn.textContent = v + '×';
+    speedBtn.setAttribute('aria-label', 'Playback speed ' + v + '×');
+    try { localStorage.setItem('speed', v); } catch (e) {}
+  }
+  setSpeed(speed);
+  audio.addEventListener('loadedmetadata', function () { audio.playbackRate = speed; });
+  speedBtn.addEventListener('click', function () {
+    setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]);
+  });
+
+  // lock-screen and headphone controls on phones
+  if ('mediaSession' in navigator) {
+    var ms = navigator.mediaSession;
+    ms.setActionHandler('play', function () { audio.play(); });
+    ms.setActionHandler('pause', function () { audio.pause(); });
+    try { ms.setActionHandler('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 15); }); } catch (e) {}
+    try { ms.setActionHandler('seekforward', function () { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15); }); } catch (e) {}
+    audio.addEventListener('play', function () {
+      ms.metadata = new MediaMetadata({ title: TRACKS[current].title, artist: 'Minghao', album: 'Guided meditation' });
+    });
+  }
+
+  // count a play once per track per page visit, and a finish at 90%
+  var counted = {};
+  audio.addEventListener('playing', function () { count('listen'); });
+  function count(kind) {
+    if (!GOATCOUNTER || current < 0) return;
+    var slug = TRACKS[current].src.split('/').pop().replace(/\.[^.]+$/, '');
+    var key = kind + '/' + slug;
+    if (counted[key]) return;
+    counted[key] = true;
+    var url = 'https://' + GOATCOUNTER + '.goatcounter.com/count?e=true' +
+      '&p=' + encodeURIComponent(key) +
+      '&t=' + encodeURIComponent((kind === 'listen' ? 'Played: ' : 'Finished: ') + TRACKS[current].title) +
+      '&rnd=' + Math.random().toString(36).slice(2);
+    new Image().src = url;
+  }
 })();
