@@ -2,18 +2,30 @@
 (function () {
 
   // ---- Recordings -------------------------------------------------------
-  // Add a recording: put the MP3 in /audio and fill in an entry below.
-  // level groups the list (Beginner, Intermediate, Advanced); theme is the filter tag.
+  // Add a recording: put the .m4a in /audio and fill in an entry below.
+  // theme picks the section (see THEMES); level is shown as a small label.
   // Leave src empty to show the entry as "coming soon".
   var TRACKS = [
     { title: 'Preliminary practice I - Breathing exercise & Body Scanning', level: 'Beginner', theme: 'Foundations', length: '12 min', src: 'audio/breathing-body-scan.m4a' },
     { title: 'Preliminary practice II - Your Spiritual Teacher', level: 'Beginner', theme: 'Foundations', length: '16 min', src: 'audio/spiritual-teacher.m4a' },
-    { title: 'Loving-kindness meditation I - The strangers our lives depend on', level: 'Beginner', theme: 'Love/Compassion', length: '18 min', src: 'audio/loving-kindness-strangers.m4a' },
-    { title: 'Loving-kindness meditation II', level: 'Beginner', theme: 'Love/Compassion', length: '— min', src: '' },
-    { title: 'Tonglen meditation', level: 'Intermediate', theme: 'Love/Compassion', length: '— min', src: '' },
+    { title: 'Loving-kindness meditation I - The strangers our lives depend on', level: 'Beginner', theme: 'Compassion', length: '18 min', src: 'audio/loving-kindness-strangers.m4a' },
+    { title: 'Loving-kindness meditation II', level: 'Beginner', theme: 'Compassion', length: '— min', src: '' },
+    { title: 'Tonglen meditation', level: 'Intermediate', theme: 'Compassion', length: '— min', src: '' },
     { title: 'Single-point focus meditation', level: 'Intermediate', theme: 'Concentration', length: '— min', src: '' }
   ];
-  var LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+
+  // Sections, in page order. Icons are 16x16 line drawings.
+  var THEMES = [
+    { name: 'Foundations', note: 'Start here. Posture, breath and the preliminary practices.',
+      icon: '<path d="M1.5 13.5h13M3 13.5 8 4l5 9.5"/>' },
+    { name: 'Compassion', note: 'Cultivating love and compassion for others.',
+      icon: '<path d="M8 13.5S2 9.8 2 6.1C2 4.2 3.4 2.8 5.1 2.8c1.2 0 2.3.7 2.9 1.7.6-1 1.7-1.7 2.9-1.7 1.7 0 3.1 1.4 3.1 3.3 0 3.7-6 7.4-6 7.4z"/>' },
+    { name: 'Concentration', note: 'Developing a steady, clear mind.',
+      icon: '<circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/>' }
+  ];
+  function icon(th) {
+    return '<svg class="t-icon" viewBox="0 0 16 16" aria-hidden="true">' + th.icon + '</svg>';
+  }
 
   // ---- Listen counter ---------------------------------------------------
   // Counts plays with GoatCounter (free, no cookies). Put the account code here,
@@ -25,58 +37,55 @@
   var ICON_PAUSE = '<svg viewBox="0 0 12 12"><path d="M2.5 1.5h2.4v9H2.5zM7.1 1.5h2.4v9H7.1z"/></svg>';
 
   var list = document.getElementById('tracks');
-  document.getElementById('track-count').textContent = TRACKS.length + ' recordings';
 
-  // the list, grouped by level
-  LEVELS.forEach(function (level) {
-    var inLevel = TRACKS.filter(function (tr) { return tr.level === level; });
-    if (!inLevel.length) return;
+  // the list, grouped by theme
+  var live = TRACKS.filter(function (tr) { return tr.src; }).length;
+  document.getElementById('track-count').textContent = live + ' of ' + TRACKS.length + ' recorded';
+  THEMES.forEach(function (th) {
+    var inTheme = TRACKS.filter(function (tr) { return tr.theme === th.name; });
+    if (!inTheme.length) return;
     var head = document.createElement('li');
-    head.className = 'level-head mono';
-    head.dataset.level = level;
-    head.textContent = level;
+    head.className = 'theme-head';
+    head.dataset.theme = th.name;
+    head.innerHTML = '<h3>' + icon(th) + '<span></span></h3><p class="theme-note"></p>';
+    head.querySelector('h3 span').textContent = th.name;
+    head.querySelector('.theme-note').textContent = th.note;
     list.appendChild(head);
-    inLevel.forEach(function (tr) {
+    inTheme.forEach(function (tr) {
       var i = TRACKS.indexOf(tr);
       var li = document.createElement('li');
       li.className = 'track';
       li.dataset.i = i;
       li.dataset.theme = tr.theme;
-      li.dataset.level = level;
       var soon = !tr.src;
-      var meta = soon ? 'Coming soon' : tr.length;
+      var meta = tr.level + ' · ' + (soon ? 'Coming soon' : tr.length);
       li.innerHTML =
-        '<span class="idx mono">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<div><div class="t-title' + (tr.title.charAt(0) === '[' ? ' ph' : '') + '"></div>' +
-        '<div class="t-sub mono"></div></div>' +
-        '<span class="t-meta mono"></span>' +
+        '<div><div class="t-title"></div><div class="t-sub"></div></div>' +
+        '<span class="t-meta"></span>' +
         '<button class="play" ' + (soon ? 'disabled aria-label="Recording coming soon"' : 'aria-label="Play"') + '>' + ICON_PLAY + '</button>';
       li.querySelector('.t-title').textContent = tr.title;
       li.querySelector('.t-sub').textContent = meta;
       li.querySelector('.t-meta').textContent = meta;
+      if (soon) li.classList.add('soon');
       li.querySelector('.play').addEventListener('click', function () { playTrack(i); });
       list.appendChild(li);
     });
   });
 
-  // theme filter: All, then each theme in the order it first appears
+  // theme filter: All, then one button per section
   var chips = document.getElementById('theme-chips');
-  var themes = ['All'];
-  TRACKS.forEach(function (tr) { if (themes.indexOf(tr.theme) < 0) themes.push(tr.theme); });
-  themes.forEach(function (th) {
+  [{ name: 'All' }].concat(THEMES).forEach(function (th) {
+    if (th.icon && !TRACKS.some(function (tr) { return tr.theme === th.name; })) return;
     var b = document.createElement('button');
     b.className = 'chip';
-    b.textContent = th;
-    b.setAttribute('aria-pressed', th === 'All' ? 'true' : 'false');
+    b.innerHTML = (th.icon ? icon(th) : '') + '<span></span>';
+    b.querySelector('span').textContent = th.name;
+    b.setAttribute('aria-pressed', th.name === 'All' ? 'true' : 'false');
     b.addEventListener('click', function () {
       chips.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
-      var shown = {};
-      list.querySelectorAll('.track').forEach(function (row) {
-        var on = th === 'All' || row.dataset.theme === th;
-        row.hidden = !on;
-        if (on) shown[row.dataset.level] = true;
+      list.querySelectorAll('.track, .theme-head').forEach(function (row) {
+        row.hidden = !(th.name === 'All' || row.dataset.theme === th.name);
       });
-      list.querySelectorAll('.level-head').forEach(function (h) { h.hidden = !shown[h.dataset.level]; });
     });
     chips.appendChild(b);
   });
